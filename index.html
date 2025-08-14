@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jenga Íntimo de Pareja - Modo Oscuro</title>
+  <style>
+    :root {
+      --color-bg: #fce4ec;
+      --color-tower-bg: transparent;
+      --color-front-bg: #f8bbd0;
+      --color-back-bg: #ffffff;
+      --color-border: #d81b60;
+      --color-text: #000000;
+      --color-front-text: #000;
+      --color-back-text: #000;
+      --color-btn-bg: #d81b60;
+      --color-btn-text: #fff;
+      --color-btn-hover-bg: #b0144e;
+    }
+
+    /* Modo oscuro */
+    body.dark {
+      --color-bg: #121212;
+      --color-tower-bg: #1e1e1e;
+      --color-front-bg: #ad1457;
+      --color-back-bg: #2c2c2c;
+      --color-border: #f48fb1;
+      --color-text: #eee;
+      --color-front-text: #fff;
+      --color-back-text: #eee;
+      --color-btn-bg: #ad1457;
+      --color-btn-text: #fff;
+      --color-btn-hover-bg: #880e4f;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      transition: background-color 0.4s, color 0.4s;
+    }
+
+    button#toggle-dark {
+      background-color: var(--color-btn-bg);
+      color: var(--color-btn-text);
+      border: none;
+      padding: 10px 20px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      box-shadow: 0 4px 8px rgba(216,27,96,0.3);
+    }
+    button#toggle-dark:hover {
+      background-color: var(--color-btn-hover-bg);
+    }
+
+    .tower {
+      display: flex;
+      flex-direction: column-reverse; /* FILAS apiladas desde ABAJO hacia ARRIBA */
+      align-items: center;
+      gap: 10px;
+      max-width: 340px;
+      justify-content: center;
+      background-color: var(--color-tower-bg);
+      padding: 10px;
+      border-radius: 10px;
+      transition: background-color 0.4s;
+      /* No poner direction aquí, se aplica a filas */
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-direction: row; /* filas normales */
+      direction: rtl; /* pero los bloques dentro de la fila se muestran de DERECHA a IZQUIERDA */
+      width: 100%;
+      justify-content: flex-start; /* para que se alinee bien a la derecha (porque direction rtl) */
+    }
+
+    .block {
+      width: 100px;
+      height: 60px;
+      perspective: 800px;
+      cursor: pointer;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(216,27,96,0.3);
+      transition: box-shadow 0.3s;
+      background: transparent;
+      user-select: none;
+      flex-shrink: 0; /* evitar que se reduzcan */
+    }
+    .block:hover {
+      box-shadow: 0 8px 16px rgba(216,27,96,0.6);
+    }
+
+    .block-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 12px;
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .block.flipped .block-inner {
+      transform: rotateY(180deg);
+    }
+
+    .front,
+    .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 12px;
+      border: 2px solid var(--color-border);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px;
+      box-sizing: border-box;
+      text-align: center;
+      color: var(--color-text);
+      transition: background-color 0.4s, color 0.4s, border-color 0.4s;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+      user-select: none;
+    }
+
+    .front {
+      background-color: var(--color-front-bg);
+      color: var(--color-front-text);
+    }
+
+    .back {
+      background-color: var(--color-back-bg);
+      color: var(--color-back-text);
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body>
+
+  <button id="toggle-dark">Activar Modo Oscuro</button>
+
+  <div class="tower" id="tower"></div>
+
+  <audio id="flip-sound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9b93cfc469.mp3?filename=card-flip-1-107387.mp3" preload="auto"></audio>
+
+  <script>
+    const words = [
+      "Quítate el bra", "Muestra una teta", "Quítate una prenda",
+      "Beso fuerte", "Una lamida lenta", "Haz un striptease",
+      "Besa el cuello", "Muerde el labio", "Haz gemir a tu pareja",
+      "Usa solo tus labios", "Toca suavemente", "Susurra algo caliente",
+      "Haz un reto atrevido", "Deja que tu pareja mande", "Mira fijamente y muerde",
+      "Hazle cosquillas", "Desliza tus manos", "Dale un masaje sensual",
+      "Mírale a los ojos", "Dale un piropo", "Baila sensual",
+      "Usa tus manos para explorar", "Haz un suspiro sexy", "Escríbele un mensaje hot",
+      "Desafía a tu pareja", "Toma control por un minuto", "Besa lentamente",
+      "Haz un cumplido íntimo", "Juega con su pelo", "Haz contacto piel con piel",
+      "Susurra su nombre", "Ríe sensual", "Hazle un regalo sexy",
+      "Haz contacto visual intenso", "Juega con la respiración", "Prueba una posición nueva",
+      "Dale un masaje en los pies", "Haz una confesión sexy", "Haz un juego con hielo"
+    ];
+
+    const tower = document.getElementById("tower");
+    const sound = document.getElementById("flip-sound");
+    const toggleBtn = document.getElementById("toggle-dark");
+
+    const totalBlocks = 30;
+    const blocksPerRow = 3;
+    const assignedWords = new Set();
+
+    function getUniqueWord(excludeWords = new Set()) {
+      const availableWords = words.filter(w => !assignedWords.has(w) && !excludeWords.has(w));
+      if (availableWords.length === 0) {
+        // Si ya se usaron todas, permite repetir pero evitando la palabra actual
+        const fallbackWords = words.filter(w => !excludeWords.has(w));
+        return fallbackWords[Math.floor(Math.random() * fallbackWords.length)];
+      }
+      return availableWords[Math.floor(Math.random() * availableWords.length)];
+    }
+
+    for (let i = 0; i < Math.ceil(totalBlocks / blocksPerRow); i++) {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      for (let j = 0; j < blocksPerRow; j++) {
+        const blockIndex = i * blocksPerRow + j;
+        if (blockIndex >= totalBlocks) break;
+
+        const block = document.createElement("div");
+        block.className = "block";
+
+        const inner = document.createElement("div");
+        inner.className = "block-inner";
+
+        const front = document.createElement("div");
+        front.className = "front";
+        front.textContent = "Click";
+
+        const back = document.createElement("div");
+        back.className = "back";
+
+        const initialWord = getUniqueWord();
+        back.textContent = initialWord;
+        assignedWords.add(initialWord);
+
+        inner.appendChild(front);
+        inner.appendChild(back);
+        block.appendChild(inner);
+
+        block.addEventListener("click", () => {
+          const isFlipped = block.classList.contains("flipped");
+
+          if (!isFlipped) {
+            block.classList.add("flipped");
+            sound.currentTime = 0;
+            sound.play();
+            assignedWords.add(back.textContent);
+          } else {
+            block.classList.remove("flipped");
+            sound.currentTime = 0;
+            sound.play();
+            assignedWords.delete(back.textContent);
+
+            const exclude = new Set([back.textContent]);
+            const newWord = getUniqueWord(exclude);
+            back.textContent = newWord;
+          }
+        });
+
+        row.appendChild(block);
+      }
+
+      tower.appendChild(row);
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      if (document.body.classList.contains('dark')) {
+        toggleBtn.textContent = 'Desactivar Modo Oscuro';
+      } else {
+        toggleBtn.textContent = 'Activar Modo Oscuro';
+      }
+    });
+  </script>
+
+</body>
+</html>
